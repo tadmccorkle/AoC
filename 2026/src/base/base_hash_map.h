@@ -40,7 +40,7 @@ internal bool hash_map_next(HashMap const *hm, HashMapIter *iter);
 #define hash_map_init_t(hm, arena, T, initial_capacity) \
   hash_map_init((hm), (arena), (initial_capacity), sizeof(T), _Alignof(T))
 #define hash_map_init_count_t(hm, arena, T, initial_count) \
-  hash_map_init_t((hm), (arena), ceil_pos(u32, (initial_count) / HASH_MAP_LOAD_FACTOR), T)
+  hash_map_init_t((hm), (arena), T, ceil_pos(u32, (initial_count) / HASH_MAP_LOAD_FACTOR))
 
 #define hash_map_get_t(hm, key, T)        ((T *)hash_map_get((hm), (key)))
 #define hash_map_set_t(hm, key, T, value) ((T *)hash_map_set((hm), (key), (T[1]){ (value) }))

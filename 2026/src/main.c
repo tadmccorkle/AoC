@@ -83,6 +83,12 @@ main(int argc, char *argv[])
     scratch_end(scratch);
   }
 
+  if (input.len == 0)
+  {
+    printf("no input provided\n");
+    return 1;
+  }
+
   return solutions[day - 1](input);
 }
 
