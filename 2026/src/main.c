@@ -89,7 +89,7 @@ main(int argc, char *argv[])
     return 1;
   }
 
-  return solutions[day - 1](input);
+  return solutions[day - 1](str8_trim(input));
 }
 
 // =============================================================================
