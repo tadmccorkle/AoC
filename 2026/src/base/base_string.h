@@ -14,12 +14,14 @@ struct Str8
   usize len;
 };
 
+/// Expands to a `Str8` compound literal.
 #define str8_lit(S) (Str8){ (u8 *)(S), sizeof(S) - 1 }
+/// Expands to a `Str8` compile-time initializer.
 #define str8_cti(S) { (u8 const *)(S), sizeof(S) - 1 }
-#define str8_va(S)  (int)(S).len, (S).buf
+/// Expands a `Str8` to var-args for the `%.*s` `printf` format specifier.
+#define str8_va(S) (int)(S).len, (S).buf
 
 internal Str8 str8(u8 const *value, usize length);
-
 internal Str8 str8_from_cstr(char const *c);
 
 internal Str8 str8_fv(Arena *arena, char const *fmt, va_list args) ATTRIB_FMT(2, 0);
@@ -35,11 +37,13 @@ internal Str8 str8_trim_l(Str8 s);
 internal Str8 str8_trim_r(Str8 s);
 internal Str8 str8_trim(Str8 s);
 
-internal Str8 str8_slice(Str8 s, usize start, usize end);
+internal Str8 str8_slice(Str8 s, usize start_inclusive, usize end_exclusive);
 internal Str8 str8_prefix(Str8 s, usize len);
 internal Str8 str8_suffix(Str8 s, usize len);
 internal Str8 str8_skip(Str8 s, usize count);
 internal Str8 str8_chop(Str8 s, usize count);
+
+internal Str8 str8_read_line(Str8 s, usize *cursor);
 
 // =============================================================================
 // string builders

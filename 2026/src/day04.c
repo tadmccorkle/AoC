@@ -1,22 +1,5 @@
 #include "base/base.h"
 
-internal Str8
-day04_read_line(Str8 s, usize *cursor)
-{
-  if (*cursor >= s.len) return (Str8){ 0 };
-
-  usize start = *cursor, end = start;
-
-  for (; end < s.len; end++)
-  {
-    if (s.buf[end] == '\n') break;
-  }
-
-  *cursor = s.buf[end] == '\n' ? end + 1 : end;
-
-  return str8_slice(s, start, end);
-}
-
 internal bool
 is_instruction_match(Arena *arena, Str8 barcode, usize instruction_len)
 {
@@ -58,7 +41,7 @@ day04(Str8 input)
 
   while (read_cursor < input.len)
   {
-    Str8 barcode = str8_trim(day04_read_line(input, &read_cursor));
+    Str8 barcode = str8_trim(str8_read_line(input, &read_cursor));
     str8_append(&p2_barcode_builder, barcode);
 
     usize i = 1;

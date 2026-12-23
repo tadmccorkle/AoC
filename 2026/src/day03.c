@@ -39,9 +39,10 @@ count_rotated_squares(usize grid_size, const u8 grid[][grid_size + 1], usize bas
     {
       for (isize offset_x = (isize)((grid_size - 2) - base_x); offset_x > 0; offset_x--)
       {
-        isize y1 = base_y - offset_y, x1 = base_x + offset_x;
-        isize y2 = y1 + offset_x, x2 = x1 + offset_y;
-        isize y3 = y2 + offset_y, x3 = x2 - offset_x;
+        usize r1 = (usize)offset_y, r2 = (usize)offset_x;
+        usize y1 = base_y - r1, x1 = base_x + r2;
+        usize y2 = y1 + r2, x2 = x1 + r1;
+        usize y3 = y2 + r1, x3 = x2 - r2;
         if (is_tree(grid_size, grid, y1, x1) &&
             is_tree(grid_size, grid, y2, x2) &&
             is_tree(grid_size, grid, y3, x3))

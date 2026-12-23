@@ -128,14 +128,14 @@ str8_trim(Str8 s)
 }
 
 internal Str8
-str8_slice(Str8 s, usize start, usize end)
+str8_slice(Str8 s, usize start_inclusive, usize end_exclusive)
 {
-  start = min(start, s.len);
-  end   = min(end, s.len);
-  end   = max(start, end);
+  start_inclusive = min(start_inclusive, s.len);
+  end_exclusive   = min(end_exclusive, s.len);
+  end_exclusive   = max(start_inclusive, end_exclusive);
 
-  s.buf += start;
-  s.len = end - start;
+  s.buf += start_inclusive;
+  s.len = end_exclusive - start_inclusive;
 
   return s;
 }
@@ -170,6 +170,25 @@ str8_chop(Str8 s, usize count)
 {
   s.len -= min(count, s.len);
   return s;
+}
+
+internal Str8
+str8_read_line(Str8 s, usize *cursor)
+{
+  if (*cursor >= s.len) return (Str8){ 0 };
+
+  usize start = *cursor, end = start;
+
+  for (; end < s.len; end++)
+  {
+    if (s.buf[end] == '\n') break;
+  }
+
+  *cursor = s.buf[end] == '\n' ? end + 1 : end;
+
+  if (s.buf[end - 1] == '\r') end -= 1;
+
+  return str8_slice(s, start, end);
 }
 
 // =============================================================================
