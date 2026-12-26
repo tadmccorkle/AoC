@@ -1,5 +1,5 @@
-#ifndef AOC_BASE_CORE_H
-#define AOC_BASE_CORE_H
+#ifndef TAD_BASE_CORE_H
+#define TAD_BASE_CORE_H
 
 #include <stdarg.h>
 #include <stdbool.h>
@@ -35,6 +35,24 @@ typedef s32 b32;
 typedef s64 b64;
 typedef float f32;
 typedef double f64;
+
+// =============================================================================
+// primitive constants
+
+global const u64 MAX_U64 = 0xffffffffffffffffull;
+global const u32 MAX_U32 = 0xffffffff;
+global const u16 MAX_U16 = 0xffff;
+global const u8 MAX_U8   = 0xff;
+
+global const s64 MAX_S64 = (s64)0x7fffffffffffffffll;
+global const s32 MAX_S32 = (s32)0x7fffffff;
+global const s16 MAX_S16 = (s16)0x7fff;
+global const s8 MAX_S8   = (s8)0x7f;
+
+global const s64 MIN_S64 = (s64)0x8000000000000000ll;
+global const s32 MIN_S32 = (s32)0x80000000;
+global const s16 MIN_S16 = (s16)0x8000;
+global const s8 MIN_S8   = (s8)0x80;
 
 // =============================================================================
 // primitive type functions
@@ -172,4 +190,4 @@ internal void assert_handler(char const *prefix,
 
 #define sll_builder_result(b) (b).sentinel.next
 
-#endif // AOC_BASE_CORE_H
+#endif // TAD_BASE_CORE_H

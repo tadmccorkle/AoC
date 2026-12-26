@@ -1,5 +1,5 @@
-#ifndef AOC_BASE_ARENA_H
-#define AOC_BASE_ARENA_H
+#ifndef TAD_BASE_ARENA_H
+#define TAD_BASE_ARENA_H
 
 #include "base_core.h"
 
@@ -66,4 +66,4 @@ internal Arena *tl_scratch_arena_get(Arena **conflicts, usize conflict_count);
                                        sizeof((Arena *[]){ __VA_ARGS__ }) / sizeof(Arena *)))
 #define scratch_end(scratch) arena_tmp_end(scratch)
 
-#endif // AOC_BASE_ARENA_H
+#endif // TAD_BASE_ARENA_H

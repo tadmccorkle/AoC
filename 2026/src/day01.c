@@ -24,20 +24,12 @@ day01(Str8 input)
   HashMap map;
   hash_map_init_t(&map, scratch.arena, usize, 10000);
 
-  for (usize start = 0, end = 0; end < input.len;)
+  usize read_cursor = 0;
+  while (read_cursor < input.len)
   {
-    if (input.buf[end] == '\n' && start != end)
-    {
-      Str8 id = str8_slice(input, start, end);
-      end += 1;
-
-      usize *count = hash_map_get_or_insert_t(&map, id, usize, 0);
-      *count += 1;
-
-      start = end;
-    }
-
-    end += 1;
+    Str8 id      = str8_read_line(input, &read_cursor);
+    usize *count = hash_map_get_or_insert_t(&map, id, usize, 0);
+    *count += 1;
   }
 
   Item *items = arena_alloc_tn_nz(scratch.arena, Item, map.cnt);
@@ -51,14 +43,14 @@ day01(Str8 input)
 
   qsort(items, map.cnt, sizeof(Item), item_cmp);
 
-  usize ans1 = 1, ans2 = 1;
+  u32 ans1 = 1, ans2 = 1;
   for (usize i = 0; i < 3; i++)
   {
-    ans1 *= strtoull((char const *)items[map.cnt - 1 - i].id.buf, 0, 10);
-    ans2 *= strtoull((char const *)items[i].id.buf, 0, 10);
+    ans1 *= u32_from_str8(items[map.cnt - 1 - i].id);
+    ans2 *= u32_from_str8(items[i].id);
   }
 
-  printf("p1: %zu; p2: %zu\n", ans1, ans2);
+  printf("p1: %u; p2: %u\n", ans1, ans2);
 
   scratch_end(scratch);
   return 0;

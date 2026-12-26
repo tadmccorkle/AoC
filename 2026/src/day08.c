@@ -1,19 +1,4 @@
 #include "base/base.h"
-#include <stdlib.h>
-
-internal Str8
-day08_str8_reverse(Arena *arena, Str8 s)
-{
-  u8 *reversed_buf    = arena_alloc_tn_nz(arena, u8, s.len + 1);
-  reversed_buf[s.len] = 0;
-
-  for (usize i = 0; i < s.len; i++)
-  {
-    reversed_buf[i] = s.buf[s.len - 1 - i];
-  }
-
-  return str8(reversed_buf, s.len);
-}
 
 internal int
 day08(Str8 input)
@@ -31,15 +16,16 @@ day08(Str8 input)
   pw_start_text = str8_copy(scratch.arena, pw_start_text);
   pw_len_text   = str8_copy(scratch.arena, pw_len_text);
 
-  usize pw_start = strtoull((char const *)pw_start_text.buf, 0, 10);
-  usize pw_len   = strtoull((char const *)pw_len_text.buf, 0, 10);
+  u64 pw_start = u64_from_str8(pw_start_text);
+  u64 pw_len   = u64_from_str8(pw_len_text);
 
   // minimum triangular root that has source string of index 10e14 + pw_start
   const u64 P2_SRC_STEP   = 14142136;
   const u64 P2_TRI_NUMBER = P2_SRC_STEP * (P2_SRC_STEP + 1) / 2;
-  const u64 p2_min_length = P2_SRC_STEP * 2 + seed.len;
-  const u64 p2_pw_start   = 100000000000000 + pw_start;
-  const u64 p2_src_offset = P2_SRC_STEP + (P2_TRI_NUMBER + seed.len) - (p2_pw_start + pw_len);
+
+  u64 p2_min_length = P2_SRC_STEP * 2 + seed.len;
+  u64 p2_pw_start   = 100000000000000 + pw_start;
+  u64 p2_src_offset = P2_SRC_STEP + (P2_TRI_NUMBER + seed.len) - (p2_pw_start + pw_len);
 
   Arena *arena = arena_create(usize_to_pow2(p2_min_length));
 
@@ -74,7 +60,7 @@ day08(Str8 input)
     step += 1;
   }
 
-  ans2 = day08_str8_reverse(scratch.arena, str8(b.buf + p2_src_offset, pw_len));
+  ans2 = str8_reverse(scratch.arena, str8(b.buf + p2_src_offset, pw_len));
 
   printf("p1: %.*s; p2: %.*s\n", str8_va(ans1), str8_va(ans2));
 

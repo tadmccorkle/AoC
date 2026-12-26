@@ -1,4 +1,6 @@
 #include "base_string.h"
+#include <errno.h>
+#include <stdlib.h>
 
 // =============================================================================
 // strings
@@ -66,6 +68,20 @@ str8_concat(Arena *arena, Str8 s1, Str8 s2)
   memcpy(buf + s1.len, s2.buf, s2.len);
 
   return str8(buf, len);
+}
+
+internal Str8
+str8_reverse(Arena *arena, Str8 s)
+{
+  u8 *reversed_buf    = arena_alloc_tn_nz(arena, u8, s.len + 1);
+  reversed_buf[s.len] = 0;
+
+  for (usize i = 0; i < s.len; i++)
+  {
+    reversed_buf[i] = s.buf[s.len - 1 - i];
+  }
+
+  return str8(reversed_buf, s.len);
 }
 
 internal bool
@@ -189,6 +205,214 @@ str8_read_line(Str8 s, usize *cursor)
   if (s.buf[end - 1] == '\r') end -= 1;
 
   return str8_slice(s, start, end);
+}
+
+// =============================================================================
+// conversion and parsing
+
+internal u64
+u64_from_str8(Str8 s)
+{
+  u64 value;
+  assert(try_u64_from_str8(s, &value));
+  return value;
+}
+
+internal u32
+u32_from_str8(Str8 s)
+{
+  u32 value;
+  assert(try_u32_from_str8(s, &value));
+  return value;
+}
+
+internal u16
+u16_from_str8(Str8 s)
+{
+  u16 value;
+  assert(try_u16_from_str8(s, &value));
+  return value;
+}
+
+internal u8
+u8_from_str8(Str8 s)
+{
+  u8 value;
+  assert(try_u8_from_str8(s, &value));
+  return value;
+}
+
+internal s64
+s64_from_str8(Str8 s)
+{
+  s64 value;
+  assert(try_s64_from_str8(s, &value));
+  return value;
+}
+
+internal s32
+s32_from_str8(Str8 s)
+{
+  s32 value;
+  assert(try_s32_from_str8(s, &value));
+  return value;
+}
+
+internal s16
+s16_from_str8(Str8 s)
+{
+  s16 value;
+  assert(try_s16_from_str8(s, &value));
+  return value;
+}
+
+internal s8
+s8_from_str8(Str8 s)
+{
+  s8 value;
+  assert(try_s8_from_str8(s, &value));
+  return value;
+}
+
+internal bool
+try_u64_from_str8(Str8 s, u64 *value)
+{
+  bool result;
+  bool is_positive = !str8_startswith(str8_trim_l(s), str8_lit("-"));
+
+  if (is_positive)
+  {
+    TmpArena scratch = scratch_begin(0);
+
+    char *buf = arena_alloc_tn_nz(scratch.arena, char, s.len + 1);
+    memcpy(buf, s.buf, s.len);
+    buf[s.len] = 0;
+
+    char *end;
+    errno  = 0;
+    *value = strtoull(buf, &end, 10);
+    result = errno != ERANGE && end != buf;
+
+    scratch_end(scratch);
+  }
+  else
+  {
+    *value = 0;
+    result = false;
+  }
+
+  return result;
+}
+
+internal bool
+try_u32_from_str8(Str8 s, u32 *value)
+{
+  u64 value64;
+  if (try_u64_from_str8(s, &value64) && value64 <= MAX_U32)
+  {
+    *value = (u32)value64;
+    return true;
+  }
+  else
+  {
+    return false;
+  }
+}
+
+internal bool
+try_u16_from_str8(Str8 s, u16 *value)
+{
+  u64 value64;
+  if (try_u64_from_str8(s, &value64) && value64 <= MAX_U16)
+  {
+    *value = (u16)value64;
+    return true;
+  }
+  else
+  {
+    return false;
+  }
+}
+
+internal bool
+try_u8_from_str8(Str8 s, u8 *value)
+{
+  u64 value64;
+  if (try_u64_from_str8(s, &value64) && value64 <= MAX_U8)
+  {
+    *value = (u8)value64;
+    return true;
+  }
+  else
+  {
+    return false;
+  }
+}
+
+internal bool
+try_s64_from_str8(Str8 s, s64 *value)
+{
+  bool result;
+
+  TmpArena scratch = scratch_begin(0);
+
+  char *buf = arena_alloc_tn_nz(scratch.arena, char, s.len + 1);
+  memcpy(buf, s.buf, s.len);
+  buf[s.len] = 0;
+
+  char *end;
+  errno  = 0;
+  *value = strtoll(buf, &end, 10);
+  result = errno != ERANGE && end != buf;
+
+  scratch_end(scratch);
+
+  return result;
+}
+
+internal bool
+try_s32_from_str8(Str8 s, s32 *value)
+{
+  s64 value64;
+  if (try_s64_from_str8(s, &value64) && value64 >= MIN_S32 && value64 <= MAX_S32)
+  {
+    *value = (s32)value64;
+    return true;
+  }
+  else
+  {
+    return false;
+  }
+}
+
+internal bool
+try_s16_from_str8(Str8 s, s16 *value)
+{
+  s64 value64;
+  if (try_s64_from_str8(s, &value64) && value64 >= MIN_S16 && value64 <= MAX_S16)
+  {
+    *value = (s16)value64;
+    return true;
+  }
+  else
+  {
+    return false;
+  }
+}
+
+internal bool
+try_s8_from_str8(Str8 s, s8 *value)
+{
+  s64 value64;
+  if (try_s64_from_str8(s, &value64) && value64 >= MIN_S8 && value64 <= MAX_S8)
+  {
+    *value = (s8)value64;
+    return true;
+  }
+  else
+  {
+    return false;
+  }
 }
 
 // =============================================================================

@@ -1,5 +1,5 @@
-#ifndef AOC_BASE_HASH_MAP_H
-#define AOC_BASE_HASH_MAP_H
+#ifndef TAD_BASE_HASH_MAP_H
+#define TAD_BASE_HASH_MAP_H
 
 #include "base_core.h"
 #include "base_arena.h"
@@ -47,4 +47,4 @@ internal bool hash_map_next(HashMap const *hm, HashMapIter *iter);
 #define hash_map_get_or_insert_t(hm, key, T, value) \
   ((T *)hash_map_get_or_insert((hm), (key), (T[1]){ (value) }))
 
-#endif // AOC_BASE_HASH_MAP_H
+#endif // TAD_BASE_HASH_MAP_H

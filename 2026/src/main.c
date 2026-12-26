@@ -49,14 +49,8 @@ main(int argc, char *argv[])
     return 0;
   }
 
-  char *end;
-  errno = 0;
-
-  s64 day = strtoll(argv[1], &end, 10);
-
-  bool is_out_of_range = errno == ERANGE || day < 1 || (u64)day > arr_count(solutions);
-  bool is_not_number   = end == argv[1];
-  if (is_out_of_range || is_not_number)
+  u64 day;
+  if (!try_u64_from_str8(str8_from_cstr(argv[1]), &day) || day < 1 || day > (u64)arr_count(solutions))
   {
     printf("invalid day input\n");
     return 1;
@@ -70,7 +64,7 @@ main(int argc, char *argv[])
   else
   {
     TmpArena scratch = scratch_begin(0);
-    Str8 input_path  = str8_f(scratch.arena, "./input/day%02lld.txt", day);
+    Str8 input_path  = str8_f(scratch.arena, "./input/day%02llu.txt", day);
 
     FILE *f;
     if (!file_open(input_path, &f))
